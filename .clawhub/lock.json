@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "skills": {
+    "ssh-essentials": {
+      "version": "1.0.0",
+      "installedAt": 1770222977481
+    },
+    "git-essentials": {
+      "version": "1.0.0",
+      "installedAt": 1770222978918
+    },
+    "coding-agent": {
+      "version": "1.0.1",
+      "installedAt": 1770222980342
+    },
+    "wacli": {
+      "version": "1.0.0",
+      "installedAt": 1770223120345
+    }
+  }
+}
