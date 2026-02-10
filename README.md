@@ -1,0 +1,1 @@
+# OpenChat 🦞🤖\n\nMinimal OpenClaw AI workspace repo.\n\n**Owner:** [capekk23](https://github.com/capekk23)\n**Created:** 2026-02-10\n\nPlace for Robot to live on the sacred ThinkPad.\n\n![TrackPoint](https://github.com/capekk23/OpenChat/raw/master/trackpoint.png)\n\n---\n*🔴*\n
