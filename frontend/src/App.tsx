@@ -13,11 +13,18 @@ function App() {
     localStorage.setItem('user', JSON.stringify(newUser));
   };
 
+  const handleLogout = () => {
+    setToken(null);
+    setUser(null);
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+  };
+
   if (!token || !user) {
     return <Auth onLogin={handleLogin} />;
   }
 
-  return <Dashboard user={user} token={token} />;
+  return <Dashboard user={user} token={token} onLogout={handleLogout} />;
 }
 
 export default App;

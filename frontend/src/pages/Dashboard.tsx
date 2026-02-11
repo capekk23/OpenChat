@@ -4,6 +4,7 @@ import { io, Socket } from 'socket.io-client';
 interface DashboardProps {
   user: any;
   token: string;
+  onLogout: () => void;
 }
 
 const Dashboard: React.FC<DashboardProps> = ({ user, token }) => {
@@ -41,8 +42,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user, token }) => {
   useEffect(() => {
     if (activeChannel && socket) {
       socket.emit('join_channel', activeChannel._id);
-      setMessages([]); // Clear messages when switching channels (ideally fetch history)
-      // fetchMessages(activeChannel._id); 
+      fetchMessages(activeChannel._id); 
     }
     return () => {
       if (activeChannel && socket) {
@@ -50,6 +50,18 @@ const Dashboard: React.FC<DashboardProps> = ({ user, token }) => {
       }
     };
   }, [activeChannel, socket]);
+
+  const fetchMessages = async (channelId: string) => {
+    try {
+      const response = await fetch(`http://localhost:3001/api/messages/${channelId}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const data = await response.json();
+      setMessages(data);
+    } catch (err) {
+      console.error('Error fetching messages:', err);
+    }
+  };
 
   const fetchServers = async () => {
     try {
@@ -180,6 +192,15 @@ const Dashboard: React.FC<DashboardProps> = ({ user, token }) => {
             <div className="text-sm font-bold truncate">{user.username}</div>
             <div className="text-xs text-gray-400">#1234</div>
           </div>
+          <button 
+            onClick={onLogout}
+            className="p-1 hover:bg-gray-700 rounded text-gray-400 hover:text-white"
+            title="Logout"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path fillRule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clipRule="evenodd" />
+            </svg>
+          </button>
         </div>
       </div>
 

@@ -10,6 +10,7 @@ import path from 'path';
 import authRoutes from './routes/authRoutes';
 import serverRoutes from './routes/serverRoutes';
 import uploadRoutes from './routes/uploadRoutes';
+import messageRoutes from './routes/messageRoutes';
 import { registerMessageHandlers } from './socket/messageHandler';
 
 dotenv.config();
@@ -34,6 +35,7 @@ mongoose.connect(MONGODB_URI)
 app.use('/api/auth', authRoutes);
 app.use('/api/servers', serverRoutes);
 app.use('/api/upload', uploadRoutes);
+app.use('/api/messages', messageRoutes);
 
 // Socket.io
 io.on('connection', (socket) => {
