@@ -89,6 +89,54 @@ const Dashboard: React.FC<DashboardProps> = ({ user, token }) => {
     }
   };
 
+  const handleCreateServer = async () => {
+    const name = prompt('Enter server name:');
+    if (!name) return;
+
+    try {
+      const response = await fetch('http://localhost:3001/api/servers', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ name })
+      });
+      const data = await response.json();
+      setServers((prev) => [...prev, data.server]);
+      setActiveServer(data.server);
+    } catch (err) {
+      console.error('Error creating server:', err);
+    }
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !activeChannel || !socket) return;
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const response = await fetch('http://localhost:3001/api/upload', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        },
+        body: formData
+      });
+      const data = await response.json();
+      
+      socket.emit('send_message', {
+        channelId: activeChannel._id,
+        content: `Uploaded a file: ${data.url}`,
+        userId: user.id
+      });
+    } catch (err) {
+      console.error('Error uploading file:', err);
+    }
+  };
+
   return (
     <div className="flex h-screen bg-gray-900 text-white overflow-hidden">
       {/* Servers Sidebar */}
@@ -102,7 +150,12 @@ const Dashboard: React.FC<DashboardProps> = ({ user, token }) => {
             {server.name[0].toUpperCase()}
           </button>
         ))}
-        <button className="w-12 h-12 rounded-3xl hover:rounded-xl transition-all duration-200 bg-green-600 flex items-center justify-center text-2xl font-bold">+</button>
+        <button 
+          onClick={handleCreateServer}
+          className="w-12 h-12 rounded-3xl hover:rounded-xl transition-all duration-200 bg-green-600 flex items-center justify-center text-2xl font-bold"
+        >
+          +
+        </button>
       </div>
 
       {/* Channels Sidebar */}
@@ -153,15 +206,21 @@ const Dashboard: React.FC<DashboardProps> = ({ user, token }) => {
         </div>
 
         <div className="p-4">
-          <form onSubmit={handleSendMessage}>
-            <input
-              type="text"
-              placeholder={`Message #${activeChannel?.name || ''}`}
-              className="w-full p-3 bg-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              value={messageInput}
-              onChange={(e) => setMessageInput(e.target.value)}
-            />
-          </form>
+          <div className="flex items-center space-x-2">
+            <label className="cursor-pointer p-2 bg-gray-600 rounded-lg hover:bg-gray-500">
+              <span className="text-xl">+</span>
+              <input type="file" className="hidden" onChange={handleFileUpload} />
+            </label>
+            <form onSubmit={handleSendMessage} className="flex-1">
+              <input
+                type="text"
+                placeholder={`Message #${activeChannel?.name || ''}`}
+                className="w-full p-3 bg-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                value={messageInput}
+                onChange={(e) => setMessageInput(e.target.value)}
+              />
+            </form>
+          </div>
         </div>
       </div>
     </div>
