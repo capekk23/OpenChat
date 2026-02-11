@@ -51,3 +51,28 @@ export const getChannels = async (req: AuthRequest, res: Response): Promise<void
     res.status(500).json({ message: 'Error fetching channels', error });
   }
 };
+
+export const joinServer = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const { serverId } = req.params;
+    const userId = req.userId;
+
+    const server = await Server.findById(serverId);
+    if (!server) {
+      res.status(404).json({ message: 'Server not found' });
+      return;
+    }
+
+    if (server.members.includes(userId as any)) {
+      res.status(400).json({ message: 'Already a member' });
+      return;
+    }
+
+    server.members.push(userId as any);
+    await server.save();
+
+    res.json(server);
+  } catch (error) {
+    res.status(500).json({ message: 'Error joining server', error });
+  }
+};
