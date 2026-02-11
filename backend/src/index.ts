@@ -12,6 +12,7 @@ import serverRoutes from './routes/serverRoutes';
 import uploadRoutes from './routes/uploadRoutes';
 import messageRoutes from './routes/messageRoutes';
 import { registerMessageHandlers } from './socket/messageHandler';
+import { socketAuthMiddleware } from './socket/socketAuthMiddleware';
 
 dotenv.config();
 
