@@ -12,9 +12,10 @@ export const registerMessageHandlers = (io: Server, socket: Socket) => {
     console.log(`User ${socket.id} left channel ${channelId}`);
   });
 
-  socket.on('send_message', async (data: { channelId: string, content: string, userId: string }) => {
+  socket.on('send_message', async (data: { channelId: string, content: string }) => {
     try {
-      const { channelId, content, userId } = data;
+      const { channelId, content } = data;
+      const userId = (socket as any).userId;
       
       const newMessage = new Message({
         content,
