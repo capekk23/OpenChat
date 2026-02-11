@@ -1,22 +1,23 @@
-import { useState } from 'react'
+import { useState } from 'react';
+import Auth from './components/Auth';
+import Dashboard from './pages/Dashboard';
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
+  const [user, setUser] = useState<any | null>(JSON.parse(localStorage.getItem('user') || 'null'));
 
-  return (
-    &lt;div className=&quot;min-h-screen bg-gray-900 text-white p-8&quot;&gt;
-      &lt;h1 className=&quot;text-4xl font-bold mb-8&quot;&gt;OpenChat&lt;/h1&gt;
-      &lt;p&gt;Discord Alternative - Coming Soon&lt;/p&gt;
-      &lt;div className=&quot;mt-4&quot;&gt;
-        &lt;button 
-          className=&quot;px-4 py-2 bg-blue-600 rounded hover:bg-blue-700&quot;
-          onClick={() =&gt; setCount((count) =&gt; count + 1)}
-        &gt;
-          Count: {count}
-        &lt;/button&gt;
-      &lt;/div&gt;
-    &lt;/div&gt;
-  )
+  const handleLogin = (newToken: string, newUser: any) => {
+    setToken(newToken);
+    setUser(newUser);
+    localStorage.setItem('token', newToken);
+    localStorage.setItem('user', JSON.stringify(newUser));
+  };
+
+  if (!token || !user) {
+    return <Auth onLogin={handleLogin} />;
+  }
+
+  return <Dashboard user={user} token={token} />;
 }
 
-export default App
+export default App;
