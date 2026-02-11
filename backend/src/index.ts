@@ -39,6 +39,8 @@ app.use('/api/upload', uploadRoutes);
 app.use('/api/messages', messageRoutes);
 
 // Socket.io
+io.use(socketAuthMiddleware);
+
 io.on('connection', (socket) => {
   console.log('User connected:', socket.id);
   registerMessageHandlers(io, socket);
